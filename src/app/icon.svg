@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="oled-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+  </defs>
+
+  <!-- True-black OLED backdrop with subtle bezel border -->
+  <rect width="32" height="32" rx="8" fill="#000000" />
+  <rect
+    x="1"
+    y="1"
+    width="30"
+    height="30"
+    rx="7"
+    fill="none"
+    stroke="#262626"
+    stroke-width="1"
+  />
+
+  <!-- Minimalist widescreen OLED frame -->
+  <rect
+    x="5.5"
+    y="7.5"
+    width="21"
+    height="17"
+    rx="3.5"
+    fill="#030712"
+    stroke="url(#oled-accent)"
+    stroke-width="1.6"
+  />
+
+  <!-- Centered Play symbol -->
+  <path
+    d="M 13.75 12.1 C 13.75 11.65 14.24 11.38 14.62 11.61 L 20.52 15.51 C 20.88 15.74 20.88 16.26 20.52 16.49 L 14.62 20.39 C 14.24 20.62 13.75 20.35 13.75 19.9 Z"
+    fill="url(#oled-accent)"
+  />
+</svg>
