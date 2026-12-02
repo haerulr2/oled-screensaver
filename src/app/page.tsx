@@ -117,6 +117,9 @@ export default function Home() {
             onChangeBrightness={(brightness: number) =>
               updateConfig({ brightness })
             }
+            onChangeAccentColor={(accentColor: string) =>
+              updateConfig({ accentColor })
+            }
             onExit={handleExit}
           />
         </>

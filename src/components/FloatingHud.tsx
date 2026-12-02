@@ -4,6 +4,7 @@ import { Minimize2, ShieldAlert, ShieldCheck, SunMedium } from 'lucide-react';
 import { SCREENSAVER_PRESETS } from '@/constants/presets';
 import type { WakeLockStatus } from '@/hooks/useWakeLock';
 import type { ScreensaverConfig, ScreensaverMode } from '@/types/screensaver';
+import { normalizeHexColor } from '@/utils/color';
 
 interface FloatingHudProps {
   config: ScreensaverConfig;
@@ -11,6 +12,7 @@ interface FloatingHudProps {
   wakeLockStatus: WakeLockStatus;
   onSelectMode: (mode: ScreensaverMode) => void;
   onChangeBrightness: (brightness: number) => void;
+  onChangeAccentColor: (accentColor: string) => void;
   onExit: () => void;
 }
 
@@ -30,8 +32,10 @@ export function FloatingHud({
   wakeLockStatus,
   onSelectMode,
   onChangeBrightness,
+  onChangeAccentColor,
   onExit,
 }: FloatingHudProps) {
+  const normalizedHex = normalizeHexColor(config.accentColor) ?? '#10B981';
   return (
     <div
       aria-hidden={isIdle}
@@ -88,6 +92,29 @@ export function FloatingHud({
           <span className="w-8 text-right font-mono text-[11px] text-neutral-400">
             {Math.round(config.brightness * 100)}%
           </span>
+        </label>
+
+        {/* Custom Accent Color Picker */}
+        <label
+          className="relative flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/60 px-2 py-1 text-[11px] text-neutral-300 hover:border-white/30 cursor-pointer"
+          title="Warna aksen custom"
+        >
+          <span
+            className="h-3 w-3 rounded-full border border-white/25"
+            style={{ backgroundColor: normalizedHex }}
+          />
+          <span className="hidden sm:inline font-mono text-[10px] text-neutral-400">
+            {normalizedHex}
+          </span>
+          <input
+            type="color"
+            value={normalizedHex}
+            onChange={(e) =>
+              onChangeAccentColor(e.target.value.toUpperCase())
+            }
+            aria-label="Warna aksen custom"
+            className="sr-only"
+          />
         </label>
 
         <div className="hidden md:block h-5 w-px bg-white/15" />

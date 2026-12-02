@@ -2,19 +2,10 @@
 
 import { useCallback } from 'react';
 import { useCanvasAnimation } from '@/hooks/useCanvasAnimation';
+import { hexToRgb } from '@/utils/color';
 
 interface AuroraCanvasProps {
   accentColor: string;
-}
-
-function hexToRgb(hex: string): [number, number, number] {
-  const clean = hex.replace('#', '');
-  if (clean.length !== 6) return [16, 185, 129];
-  const r = Number.parseInt(clean.slice(0, 2), 16);
-  const g = Number.parseInt(clean.slice(2, 4), 16);
-  const b = Number.parseInt(clean.slice(4, 6), 16);
-  if ([r, g, b].some(Number.isNaN)) return [16, 185, 129];
-  return [r, g, b];
 }
 
 /**

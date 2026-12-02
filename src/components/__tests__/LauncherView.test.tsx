@@ -27,4 +27,28 @@ describe('LauncherView', () => {
     fireEvent.click(screen.getByRole('button', { name: /Play Screensaver/i }));
     expect(onPlay).toHaveBeenCalledTimes(1);
   });
+
+  it('supports custom accent color via color picker and hex input', () => {
+    const onUpdateConfig = vi.fn();
+
+    render(
+      <LauncherView
+        config={DEFAULT_CONFIG}
+        onUpdateConfig={onUpdateConfig}
+        onPlay={vi.fn()}
+      />
+    );
+
+    const colorInput = screen.getByLabelText('Pilih warna aksen custom');
+    fireEvent.change(colorInput, { target: { value: '#ff5500' } });
+    expect(onUpdateConfig).toHaveBeenCalledWith({ accentColor: '#FF5500' });
+
+    const hexInput = screen.getByLabelText('Kode hex warna aksen custom');
+    fireEvent.change(hexInput, { target: { value: '#38b' } });
+    expect(onUpdateConfig).toHaveBeenCalledWith({ accentColor: '#3388BB' });
+
+    onUpdateConfig.mockClear();
+    fireEvent.change(hexInput, { target: { value: '#12' } });
+    expect(onUpdateConfig).not.toHaveBeenCalled();
+  });
 });

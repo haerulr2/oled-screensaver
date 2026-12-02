@@ -1,8 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import {
   Clock,
   Maximize2,
+  Pipette,
   Play,
   SlidersHorizontal,
   Sparkles,
@@ -12,6 +14,7 @@ import {
 import { ACCENT_COLORS, SCREENSAVER_PRESETS } from '@/constants/presets';
 import { ScreensaverStage } from '@/components/ScreensaverStage';
 import type { ScreensaverConfig, ScreensaverMode } from '@/types/screensaver';
+import { getContrastTextColor, normalizeHexColor } from '@/utils/color';
 
 interface LauncherViewProps {
   config: ScreensaverConfig;
@@ -34,6 +37,28 @@ export function LauncherView({
   onUpdateConfig,
   onPlay,
 }: LauncherViewProps) {
+  const [hexDraft, setHexDraft] = useState(config.accentColor.toUpperCase());
+  const [prevAccent, setPrevAccent] = useState(config.accentColor);
+
+  if (config.accentColor !== prevAccent) {
+    setPrevAccent(config.accentColor);
+    setHexDraft(config.accentColor.toUpperCase());
+  }
+
+  const isPresetAccent = ACCENT_COLORS.some(
+    (swatch) => swatch.hex.toUpperCase() === config.accentColor.toUpperCase()
+  );
+  const normalizedCurrentHex =
+    normalizeHexColor(config.accentColor) ?? '#10B981';
+
+  const handleCustomColorChange = (rawValue: string) => {
+    setHexDraft(rawValue.toUpperCase());
+    const valid = normalizeHexColor(rawValue);
+    if (valid) {
+      onUpdateConfig({ accentColor: valid });
+    }
+  };
+
   const activePreset =
     SCREENSAVER_PRESETS.find((p) => p.id === config.mode) ??
     SCREENSAVER_PRESETS[0];
@@ -63,8 +88,11 @@ export function LauncherView({
           <button
             type="button"
             onClick={onPlay}
-            className="inline-flex items-center justify-center gap-2.5 rounded-xl px-6 py-3 text-sm font-semibold text-black transition-transform active:scale-[0.98] hover:brightness-110 cursor-pointer shrink-0"
-            style={{ backgroundColor: config.accentColor }}
+            className="inline-flex items-center justify-center gap-2.5 rounded-xl px-6 py-3 text-sm font-semibold transition-transform active:scale-[0.98] hover:brightness-110 cursor-pointer shrink-0"
+            style={{
+              backgroundColor: config.accentColor,
+              color: getContrastTextColor(config.accentColor),
+            }}
           >
             <Play className="h-4 w-4 fill-current" />
             <span>Play Screensaver</span>
@@ -168,7 +196,8 @@ export function LauncherView({
               </span>
               <div className="flex flex-wrap items-center gap-2.5">
                 {ACCENT_COLORS.map((swatch) => {
-                  const selected = config.accentColor === swatch.hex;
+                  const selected =
+                    config.accentColor.toUpperCase() === swatch.hex.toUpperCase();
                   return (
                     <button
                       key={swatch.hex}
@@ -190,6 +219,43 @@ export function LauncherView({
                     </button>
                   );
                 })}
+
+                {/* Custom Color Picker + Hex Input */}
+                <div
+                  className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs transition-all ${
+                    !isPresetAccent
+                      ? 'border-white bg-white/10 text-white'
+                      : 'border-white/10 bg-black text-neutral-300 hover:border-white/30'
+                  }`}
+                >
+                  <label className="relative flex items-center gap-1.5 cursor-pointer">
+                    <span
+                      className="h-3.5 w-3.5 rounded-full border border-white/25 shrink-0"
+                      style={{ backgroundColor: normalizedCurrentHex }}
+                    />
+                    <Pipette className="h-3 w-3 text-neutral-400" />
+                    <span>Custom</span>
+                    <input
+                      type="color"
+                      value={normalizedCurrentHex}
+                      onChange={(e) => handleCustomColorChange(e.target.value)}
+                      aria-label="Pilih warna aksen custom"
+                      className="sr-only"
+                    />
+                  </label>
+                  <span className="h-3 w-px bg-white/15" />
+                  <input
+                    type="text"
+                    value={hexDraft}
+                    onChange={(e) => handleCustomColorChange(e.target.value)}
+                    onBlur={() => setHexDraft(normalizedCurrentHex)}
+                    aria-label="Kode hex warna aksen custom"
+                    placeholder="#10B981"
+                    maxLength={7}
+                    spellCheck={false}
+                    className="w-[4.75rem] bg-transparent font-mono text-[11px] uppercase text-neutral-200 placeholder:text-neutral-600 focus:outline-none"
+                  />
+                </div>
               </div>
             </div>
 
